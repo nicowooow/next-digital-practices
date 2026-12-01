@@ -20,5 +20,8 @@
         "**/.pytest_cache": true,
         "**/.ruff_cache": true,
         "**/__pycache__": true
+    },
+    "[github-actions-workflow]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
     }
 }

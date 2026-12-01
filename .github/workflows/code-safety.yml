@@ -1,8 +1,10 @@
 name: Code Safety
 
 on: # cuando se realizara el CI/CD
-  push: # al hacer el push
-  pull_request: # cuando se haga una peticion pull
+  pull_request:
+  workflow_call:
+# push: # al hacer el push
+# pull_request: # cuando se haga una peticion pull
 
 defaults:
   run:

@@ -1,0 +1,45 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  code-safety:
+    uses: ./.github/workflows/code-safety.yml
+
+  push-to-registry:
+    needs: code-safety
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: ./python-cicd-kata
+          push: true
+          tags: |
+            ghcr.io/nicowooow/python-cicd-kata:latest
+            ghcr.io/nicowooow/python-cicd-kata:${{ github.sha }}
+
+  deploy:
+    needs: push-to-registry
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Avisar a Render
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          IMG: ghcr.io/nicowooow/python-cicd-kata:${{ github.sha }}
+        run: curl --fail -sS --get --data-urlencode "imgURL=$IMG" "$HOOK"
+      - name: Enlace
+        run: echo "[Abrir la app](${{ vars.RENDER_URL }})" >> $GITHUB_STEP_SUMMARY
